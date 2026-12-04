@@ -84,8 +84,9 @@ class OrderedRegistry(FirstMatchRegistry):
     ) -> Tuple[Optional["BaseResponse"], List[str]]:
         """Find the next registered `Response` and check if it matches the request.
 
-        Search is performed by taking the first element of the registered responses list
-        and removing this object (popping from the list).
+        Search is performed by taking the first element of the registered responses list.
+        The response is consumed (popped from the list) only when it matches the request,
+        so requests that are not part of the sequence keep the remaining responses.
 
         Parameters
         ----------
@@ -103,15 +104,21 @@ class OrderedRegistry(FirstMatchRegistry):
         if not self.registered:
             return None, ["No more registered responses"]
 
-        response = self.registered.pop(0)
+        # The next response is inspected without being consumed. Requests that
+        # are not part of the sequence (an out-of-order call, or one that is
+        # allowed through by `add_passthru`) must not discard the responses
+        # that are still waiting to be fired.
+        response = self.registered[0]
         match_result, reason = response.matches(request)
         if not match_result:
-            self.reset()
-            self.add(response)
             reason = (
                 "Next 'Response' in the order doesn't match "
                 f"due to the following reason: {reason}."
             )
-            return None, [reason]
+            # `RequestsMock` reports one reason per registered response, so the
+            # reason list has to stay aligned with the registry.
+            skipped = "Not checked, an earlier 'Response' in the order does not match"
+            return None, [reason] + [skipped] * (len(self.registered) - 1)
 
+        self.registered.pop(0)
         return response, []

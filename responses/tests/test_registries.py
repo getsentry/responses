@@ -186,6 +186,83 @@ class TestOrderedRegistry:
         run()
         assert_reset()
 
+    def test_not_match_keeps_remaining_responses(self):
+        @responses.activate(registry=OrderedRegistry)
+        def run():
+            responses.add(responses.GET, "http://twitter.com/api/1/foobar", status=667)
+            responses.add(responses.GET, "http://twitter.com/api/1/barfoo", status=404)
+            responses.add(responses.GET, "http://twitter.com/api/1/foobar", status=200)
+
+            assert requests.get("http://twitter.com/api/1/foobar").status_code == 667
+
+            with pytest.raises(ConnectionError):
+                requests.get("http://twitter.com/api/1/foobar")
+
+            # an out-of-order request must not consume the rest of the sequence
+            assert [response.status for response in responses.mock.registered()] == [
+                404,
+                200,
+            ]
+
+        run()
+        assert_reset()
+
+    def test_passthru_does_not_consume_responses(self):
+        def run():
+            # the following mock will serve to catch the real send request from
+            # another mock and will "donate" `unbound_on_send` method
+            mock_to_catch_real_send = responses.RequestsMock(
+                assert_all_requests_are_fired=True
+            )
+            mock_to_catch_real_send.post("http://auth.test/token", status=500)
+
+            with responses.RequestsMock(
+                registry=OrderedRegistry,
+                real_adapter_send=mock_to_catch_real_send.unbound_on_send(),
+            ) as mock:
+                mock.add_passthru("http://auth.test/")
+                mock.add(responses.GET, "http://api.test/1", body="one")
+                mock.add(responses.GET, "http://api.test/2", body="two")
+
+                assert requests.post("http://auth.test/token").status_code == 500
+
+                # a request that is allowed through is not part of the sequence
+                assert [response.url for response in mock.registered()] == [
+                    "http://api.test/1",
+                    "http://api.test/2",
+                ]
+
+                assert requests.get("http://api.test/1").text == "one"
+                assert requests.get("http://api.test/2").text == "two"
+
+        run()
+        assert_reset()
+
+    def test_passthru_does_not_disable_assertions(self):
+        def run():
+            mock_to_catch_real_send = responses.RequestsMock(
+                assert_all_requests_are_fired=True
+            )
+            mock_to_catch_real_send.post("http://auth.test/token", status=500)
+
+            with pytest.raises(AssertionError) as excinfo:
+                with responses.RequestsMock(
+                    registry=OrderedRegistry,
+                    real_adapter_send=mock_to_catch_real_send.unbound_on_send(),
+                ) as mock:
+                    mock.add_passthru("http://auth.test/")
+                    mock.add(responses.GET, "http://api.test/1", body="one")
+                    mock.add(responses.GET, "http://api.test/2", body="two")
+
+                    requests.post("http://auth.test/token")
+                    requests.get("http://api.test/1")
+
+            # the passthru request must not hide the response that was not fired
+            assert "http://api.test/2" in str(excinfo.value)
+
+        run()
+        assert_reset()
+
     def test_empty_registry(self):
         @responses.activate(registry=OrderedRegistry)
         def run():

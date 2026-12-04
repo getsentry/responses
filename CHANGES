@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+* Keep the remaining responses of ``registries.OrderedRegistry`` when a request
+  does not match the next response in the order. Requests allowed through by
+  ``add_passthru`` no longer discard registered responses, and
+  ``assert_all_requests_are_fired`` keeps reporting responses that were not fired.
 * Dropped support for Python 3.8, 3.9 and 3.10. Python 3.11 is now the minimum.
 * Fixed ``fragment_identifier_matcher`` ignoring blank-valued fragment
   parameters, which allowed missing or different parameters to match.

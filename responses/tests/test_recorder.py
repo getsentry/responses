@@ -387,6 +387,32 @@ class TestReplay:
 
         run()
 
+    def test_dump_and_load_response_without_headers_and_content_type(self):
+        """Responses with no headers and ``content_type=None`` survive a round trip."""
+        no_headers = responses.Response("GET", "http://example.com/a", body="a")
+        no_content_type = responses.Response(
+            "GET",
+            "http://example.com/b",
+            body="b",
+            content_type=None,
+            headers={"X-Request-Id": "abc123"},
+        )
+        _recorder.Recorder().dump_to_file(
+            self.out_file, registered=[no_headers, no_content_type]
+        )
+
+        @responses.activate
+        def run():
+            responses._add_from_file(file_path=self.out_file)
+
+            assert responses.registered()[0].headers is None
+            assert responses.registered()[1].content_type is None
+            resp = requests.get("http://example.com/b")
+            assert "Content-Type" not in resp.headers
+            assert resp.headers["X-Request-Id"] == "abc123"
+
+        run()
+
     def test_add_from_file_content_type_in_headers(self):
         """Fixture files may contain Content-Type in both headers and content_type.
 

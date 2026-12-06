@@ -33,9 +33,33 @@ def _filter_dict_recursively(
         if k in dict2:
             if isinstance(val, dict) and isinstance(dict2[k], dict):
                 val = _filter_dict_recursively(val, dict2[k])
+            elif isinstance(val, list) and isinstance(dict2[k], list):
+                val = _filter_list_recursively(val, dict2[k])
             filtered_dict[k] = val
 
     return filtered_dict
+
+
+def _filter_list_recursively(list1: List[Any], list2: List[Any]) -> List[Any]:
+    """
+    Make a new list by filtering dict elements pairwise, using only keys
+    that exist in both list arguments. Elements past the end of the
+    shorter list are kept as-is, so a length mismatch still fails the
+    equality check afterwards.
+    :param list1: list to filter
+    :param list2: list to filter
+    :return: new list based on `list1` and `list2`
+    """
+    filtered_list = []
+    for index, item1 in enumerate(list1):
+        if index < len(list2):
+            item2 = list2[index]
+            if isinstance(item1, dict) and isinstance(item2, dict):
+                item1 = _filter_dict_recursively(item1, item2)
+            elif isinstance(item1, list) and isinstance(item2, list):
+                item1 = _filter_list_recursively(item1, item2)
+        filtered_list.append(item1)
+    return filtered_list
 
 
 def body_matcher(params: str, *, allow_blank: bool = False) -> Callable[..., Any]:
@@ -151,6 +175,13 @@ def json_params_matcher(
             ):
                 # filter down to just the params specified in the matcher
                 json_body = _filter_dict_recursively(json_body, json_params)
+            elif (
+                not strict_match
+                and isinstance(json_body, list)
+                and isinstance(json_params, list)
+            ):
+                # filter down to just the params specified in the matcher
+                json_body = _filter_list_recursively(json_body, json_params)
 
             valid = params is None if request_body is None else json_params == json_body
 

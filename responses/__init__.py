@@ -448,13 +448,7 @@ class BaseResponse:
         if self.method != other.method:
             return False
 
-        # Can't simply do an equality check on the objects directly here since __eq__ isn't
-        # implemented for regex. It might seem to work as regex is using a cache to return
-        # the same regex instances, but it doesn't in all cases.
-        self_url = self.url.pattern if isinstance(self.url, Pattern) else self.url
-        other_url = other.url.pattern if isinstance(other.url, Pattern) else other.url
-
-        return self_url == other_url
+        return self.url == other.url
 
     def __ne__(self, other: Any) -> bool:
         return not self.__eq__(other)

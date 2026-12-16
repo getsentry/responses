@@ -339,6 +339,20 @@ def test_response_equality_different_objects():
     assert (o1 != o2) is True
 
 
+def test_remove_distinguishes_regex_flags_from_literal_urls():
+    url = "http://example.com/items"
+    with responses.RequestsMock(assert_all_requests_are_fired=False) as mock:
+        mock.get(url, body="literal")
+        mock.get(re.compile(url), body="case-sensitive regex")
+        mock.get(re.compile(url, re.IGNORECASE), body="case-insensitive regex")
+
+        re.purge()
+        mock.remove(responses.GET, re.compile(url))
+
+        assert requests.get(url).text == "literal"
+        assert requests.get(url.upper()).text == "case-insensitive regex"
+
+
 def test_connection_error():
     @responses.activate
     def run():

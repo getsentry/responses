@@ -906,7 +906,7 @@ class RequestsMock:
                 body=rsp["body"],
                 status=rsp["status"],
                 headers=headers,
-                content_type=rsp["content_type"],
+                content_type=rsp.get("content_type"),
                 auto_calculate_content_length=rsp["auto_calculate_content_length"],
             )
 

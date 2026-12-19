@@ -69,7 +69,10 @@ def _remove_default_headers(
         keep_lower = {key.lower() for key in keep_headers or ()}
         keys_to_remove_lower = {key.lower() for key in keys_to_remove} - keep_lower
         for i, response in enumerate(data["responses"]):
-            headers = data["responses"][i]["response"]["headers"]
+            headers = data["responses"][i]["response"].get("headers")
+            if headers is None:
+                # ``None`` headers were already dropped by ``_remove_nones``
+                continue
             for key in list(headers):
                 if key.lower() in keys_to_remove_lower:
                     del headers[key]

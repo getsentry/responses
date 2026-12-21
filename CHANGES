@@ -14,6 +14,9 @@ Unreleased
   include the ``params`` and ``req_kwargs`` attributes added by ``responses``.
 * Fixed non-strict `json_params_matcher` raising `TypeError` when an actual
   nested object is compared with an expected scalar value.
+* Fixed non-strict `json_params_matcher` ignoring extra keys in objects
+  nested inside lists (and in top-level lists), so a request with
+  additional keys in such objects now matches as documented.
 
 0.26.3
 ------

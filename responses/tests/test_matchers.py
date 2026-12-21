@@ -231,6 +231,66 @@ def test_json_params_matcher_not_strict_nested_type_mismatch():
     )
 
 
+def test_json_params_matcher_not_strict_nested_list():
+    mock_request = Mock(body='{"items": [{"id": 1, "extra": 2}], "other": 9}')
+
+    result = matchers.json_params_matcher(
+        {"items": [{"id": 1}]},
+        strict_match=False,
+    )(mock_request)
+
+    assert result == (True, "")
+
+
+def test_json_params_matcher_not_strict_top_level_list():
+    mock_request = Mock(body='[{"a": "b", "c": "d"}]')
+
+    result = matchers.json_params_matcher(
+        [{"a": "b"}],
+        strict_match=False,
+    )(mock_request)
+
+    assert result == (True, "")
+
+
+def test_json_params_matcher_not_strict_nested_list_diff_values():
+    mock_request = Mock(body='{"items": [{"id": 1, "extra": 2}]}')
+
+    result = matchers.json_params_matcher(
+        {"items": [{"id": 2}]},
+        strict_match=False,
+    )(mock_request)
+
+    assert result == (
+        False,
+        (
+            "request.body doesn't match: {'items': [{'id': 1}]} "
+            "doesn't match {'items': [{'id': 2}]}\n"
+            "Note: You use non-strict parameters check, "
+            "to change it use `strict_match=True`."
+        ),
+    )
+
+
+def test_json_params_matcher_not_strict_nested_list_diff_length():
+    mock_request = Mock(body='{"items": [{"id": 1}, {"id": 2}]}')
+
+    result = matchers.json_params_matcher(
+        {"items": [{"id": 1}]},
+        strict_match=False,
+    )(mock_request)
+
+    assert result == (
+        False,
+        (
+            "request.body doesn't match: {'items': [{'id': 1}, {'id': 2}]} "
+            "doesn't match {'items': [{'id': 1}]}\n"
+            "Note: You use non-strict parameters check, "
+            "to change it use `strict_match=True`."
+        ),
+    )
+
+
 def test_failed_matchers_dont_modify_inputs_order_in_error_message():
     json_a = {"array": ["C", "B", "A"]}
     json_b = '{"array" : ["B", "A", "C"]}'

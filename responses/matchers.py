@@ -368,6 +368,13 @@ def multipart_matcher(
             prepared_boundary, request_boundary
         )
 
+        # Quotes delimit the boundary parameter in the header only.
+        if (
+            len(request_boundary) >= 2
+            and request_boundary[0] == request_boundary[-1] == '"'
+        ):
+            request_boundary = request_boundary[1:-1]
+
         request_body = request.body
         prepared_body = prepared.body or ""
 

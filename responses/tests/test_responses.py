@@ -1658,16 +1658,9 @@ def test_auto_calculate_content_length_doesnt_override_existing_value():
             auto_calculate_content_length=True,
         )
 
-        if urllib3.__version__ < "2":
-            resp = requests.get(url)
-            assert_response(resp, "test")
-            assert resp.headers["Content-Length"] == "2"
-        else:
-            with pytest.raises(ChunkedEncodingError) as excinfo:
-                requests.get(url)
-            assert "IncompleteRead(4 bytes read, -2 more expected)" in str(
-                excinfo.value
-            )
+        with pytest.raises(ChunkedEncodingError) as excinfo:
+            requests.get(url)
+        assert "IncompleteRead(4 bytes read, -2 more expected)" in str(excinfo.value)
 
     run()
     assert_reset()

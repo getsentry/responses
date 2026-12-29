@@ -17,7 +17,7 @@ Una biblioteca utilitaria para simular (*mock*) la biblioteca Python ``requests`
 
 ..  note::
 
-    Responses requiere Python 3.11 o superior, y requests >= 2.30.0
+    Responses requiere Python 3.11 o superior, requests >= 2.30.0 y urllib3 >= 2.0
 
 
 Tabla de Contenidos
@@ -1505,11 +1505,11 @@ Puedes ejecutar todas las pruebas con:
 
     uv run pytest
 
-Elige una versión de Python o la versión mayor de ``urllib3`` con:
+Elige una versión de Python con:
 
 .. code-block:: shell
 
-    uv run --python 3.12 --group urllib3-1 pytest
+    uv run --python 3.14 pytest
 
 Y ejecutar una sola prueba con:
 

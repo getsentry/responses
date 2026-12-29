@@ -22,7 +22,7 @@ classifiers = [
 ]
 dependencies = [
     "requests>=2.30.0,<3.0",
-    "urllib3>=1.25.10,<3.0",
+    "urllib3>=2.0,<3.0",
     "pyyaml",
 ]
 
@@ -53,9 +53,6 @@ dev = [
     "responses[tests]",
     "pre-commit>=2.9.2",
 ]
-# CI tests both major versions of urllib3.
-urllib3-1 = ["urllib3<2"]
-urllib3-2 = ["urllib3>=2"]
 
 [build-system]
 # 77 is the first setuptools that reads `license` as an SPDX expression.
@@ -69,11 +66,6 @@ include-package-data = false
 
 [tool.setuptools.package-data]
 responses = ["py.typed"]
-
-[tool.uv]
-conflicts = [
-    [{ group = "urllib3-1" }, { group = "urllib3-2" }],
-]
 
 [[tool.uv.index]]
 # Sentry's mirror of public PyPI, which screens packages with Socket.

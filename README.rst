@@ -17,7 +17,7 @@ A utility library for mocking out the ``requests`` Python library.
 
 ..  note::
 
-    Responses requires Python 3.11 or newer, and requests >= 2.30.0
+    Responses requires Python 3.11 or newer, requests >= 2.30.0, and urllib3 >= 2.0
 
 
 Table of Contents
@@ -1503,11 +1503,11 @@ testing. You can run all tests by:
 
     uv run pytest
 
-Choose a Python version or the major version of ``urllib3`` with:
+Choose a Python version with:
 
 .. code-block:: shell
 
-    uv run --python 3.12 --group urllib3-1 pytest
+    uv run --python 3.14 pytest
 
 And run a single test by:
 

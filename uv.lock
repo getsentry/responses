@@ -5,10 +5,6 @@ resolution-markers = [
     "python_full_version >= '3.15'",
     "python_full_version < '3.15'",
 ]
-conflicts = [[
-    { package = "responses", group = "urllib3-1" },
-    { package = "responses", group = "urllib3-2" },
-]]
 
 [[package]]
 name = "ast-serialize"
@@ -994,8 +990,7 @@ dependencies = [
     { name = "certifi" },
     { name = "charset-normalizer" },
     { name = "idna" },
-    { name = "urllib3", version = "1.26.20", source = { registry = "https://sfw.security.sentry.io/pypi/simple" }, marker = "extra == 'group-9-responses-urllib3-1'" },
-    { name = "urllib3", version = "2.8.1", source = { registry = "https://sfw.security.sentry.io/pypi/simple" }, marker = "extra != 'group-9-responses-urllib3-1' or extra == 'group-9-responses-urllib3-2'" },
+    { name = "urllib3" },
 ]
 sdist = { url = "https://sfw.security.sentry.io/pypi/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz", hash = "sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed", size = 142856, upload-time = "2026-05-14T19:25:27.735Z" }
 wheels = [
@@ -1009,8 +1004,7 @@ source = { editable = "." }
 dependencies = [
     { name = "pyyaml" },
     { name = "requests" },
-    { name = "urllib3", version = "1.26.20", source = { registry = "https://sfw.security.sentry.io/pypi/simple" }, marker = "extra == 'group-9-responses-urllib3-1'" },
-    { name = "urllib3", version = "2.8.1", source = { registry = "https://sfw.security.sentry.io/pypi/simple" }, marker = "extra != 'group-9-responses-urllib3-1' or extra == 'group-9-responses-urllib3-2'" },
+    { name = "urllib3" },
 ]
 
 [package.optional-dependencies]
@@ -1024,20 +1018,13 @@ tests = [
     { name = "pytest-httpserver" },
     { name = "tomli-w" },
     { name = "types-pyyaml" },
-    { name = "types-requests", version = "2.31.0.6", source = { registry = "https://sfw.security.sentry.io/pypi/simple" }, marker = "extra == 'group-9-responses-urllib3-1'" },
-    { name = "types-requests", version = "2.33.0.20261030", source = { registry = "https://sfw.security.sentry.io/pypi/simple" }, marker = "extra != 'group-9-responses-urllib3-1' or extra == 'group-9-responses-urllib3-2'" },
+    { name = "types-requests" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "pre-commit" },
     { name = "responses", extra = ["tests"] },
-]
-urllib3-1 = [
-    { name = "urllib3", version = "1.26.20", source = { registry = "https://sfw.security.sentry.io/pypi/simple" } },
-]
-urllib3-2 = [
-    { name = "urllib3", version = "2.8.1", source = { registry = "https://sfw.security.sentry.io/pypi/simple" } },
 ]
 
 [package.metadata]
@@ -1054,7 +1041,7 @@ requires-dist = [
     { name = "tomli-w", marker = "extra == 'tests'" },
     { name = "types-pyyaml", marker = "extra == 'tests'" },
     { name = "types-requests", marker = "extra == 'tests'" },
-    { name = "urllib3", specifier = ">=1.25.10,<3.0" },
+    { name = "urllib3", specifier = ">=2.0,<3.0" },
 ]
 provides-extras = ["tests"]
 
@@ -1063,8 +1050,6 @@ dev = [
     { name = "pre-commit", specifier = ">=2.9.2" },
     { name = "responses", extras = ["tests"], editable = "." },
 ]
-urllib3-1 = [{ name = "urllib3", specifier = "<2" }]
-urllib3-2 = [{ name = "urllib3", specifier = ">=2" }]
 
 [[package]]
 name = "tomli-w"
@@ -1086,43 +1071,14 @@ wheels = [
 
 [[package]]
 name = "types-requests"
-version = "2.31.0.6"
-source = { registry = "https://sfw.security.sentry.io/pypi/simple" }
-resolution-markers = [
-    "python_full_version >= '3.15'",
-    "python_full_version < '3.15'",
-]
-dependencies = [
-    { name = "types-urllib3", marker = "extra == 'group-9-responses-urllib3-1'" },
-]
-sdist = { url = "https://sfw.security.sentry.io/pypi/packages/f9/b8/c1e8d39996b4929b918aba10dba5de07a8b3f4c8487bb61bb79882544e69/types-requests-2.31.0.6.tar.gz", hash = "sha256:cd74ce3b53c461f1228a9b783929ac73a666658f223e28ed29753771477b3bd0", size = 15535, upload-time = "2023-09-27T06:19:38.443Z" }
-wheels = [
-    { url = "https://sfw.security.sentry.io/pypi/packages/5c/a1/6f8dc74d9069e790d604ddae70cb46dcbac668f1bb08136e7b0f2f5cd3bf/types_requests-2.31.0.6-py3-none-any.whl", hash = "sha256:a2db9cb228a81da8348b49ad6db3f5519452dd20a9c1e1a868c83c5fe88fd1a9", size = 14516, upload-time = "2023-09-27T06:19:36.373Z" },
-]
-
-[[package]]
-name = "types-requests"
 version = "2.33.0.20261030"
 source = { registry = "https://sfw.security.sentry.io/pypi/simple" }
-resolution-markers = [
-    "python_full_version >= '3.15'",
-    "python_full_version < '3.15'",
-]
 dependencies = [
-    { name = "urllib3", version = "2.8.1", source = { registry = "https://sfw.security.sentry.io/pypi/simple" }, marker = "extra != 'group-9-responses-urllib3-1' or extra == 'group-9-responses-urllib3-2'" },
+    { name = "urllib3" },
 ]
 sdist = { url = "https://sfw.security.sentry.io/pypi/packages/a6/15/63ec82f647272ae3df5124def156344ab8856d29d8c4931947f1f15c003b/types_requests-2.33.0.20261030.tar.gz", hash = "sha256:42d75eb02ed0f8220904c8fc08d3129742e7fce42fd5cf706395c8bb4c0ad990", size = 25538, upload-time = "2026-10-30T07:50:39.413Z" }
 wheels = [
     { url = "https://sfw.security.sentry.io/pypi/packages/95/35/77ed86be430bd179d34905d62cdb5ba6747c635737092088fcf03c753c61/types_requests-2.33.0.20261030-py3-none-any.whl", hash = "sha256:06cfc2e92399bf46eda78a65cd0e2203d29ebbeede78b4ab0a5922f749ce1492", size = 21450, upload-time = "2026-10-30T07:50:38.247Z" },
-]
-
-[[package]]
-name = "types-urllib3"
-version = "1.26.25.14"
-source = { registry = "https://sfw.security.sentry.io/pypi/simple" }
-sdist = { url = "https://sfw.security.sentry.io/pypi/packages/73/de/b9d7a68ad39092368fb21dd6194b362b98a1daeea5dcfef5e1adb5031c7e/types-urllib3-1.26.25.14.tar.gz", hash = "sha256:229b7f577c951b8c1b92c1bc2b2fdb0b49847bd2af6d1cc2a2e3dd340f3bda8f", size = 11239, upload-time = "2023-07-20T15:19:31.307Z" }
-wheels = [
-    { url = "https://sfw.security.sentry.io/pypi/packages/11/7b/3fc711b2efea5e85a7a0bbfe269ea944aa767bbba5ec52f9ee45d362ccf3/types_urllib3-1.26.25.14-py3-none-any.whl", hash = "sha256:9683bbb7fb72e32bfe9d2be6e04875fbe1b3eeec3cbb4ea231435aa7fd6b4f0e", size = 15377, upload-time = "2023-07-20T15:19:30.379Z" },
 ]
 
 [[package]]
@@ -1136,25 +1092,8 @@ wheels = [
 
 [[package]]
 name = "urllib3"
-version = "1.26.20"
-source = { registry = "https://sfw.security.sentry.io/pypi/simple" }
-resolution-markers = [
-    "python_full_version >= '3.15'",
-    "python_full_version < '3.15'",
-]
-sdist = { url = "https://sfw.security.sentry.io/pypi/packages/e4/e8/6ff5e6bc22095cfc59b6ea711b687e2b7ed4bdb373f7eeec370a97d7392f/urllib3-1.26.20.tar.gz", hash = "sha256:40c2dc0c681e47eb8f90e7e27bf6ff7df2e677421fd46756da1161c39ca70d32", size = 307380, upload-time = "2024-08-29T15:43:11.37Z" }
-wheels = [
-    { url = "https://sfw.security.sentry.io/pypi/packages/33/cf/8435d5a7159e2a9c83a95896ed596f68cf798005fe107cc655b5c5c14704/urllib3-1.26.20-py2.py3-none-any.whl", hash = "sha256:0ed14ccfbf1c30a9072c7ca157e4319b70d65f623e91e7b32fadb2853431016e", size = 144225, upload-time = "2024-08-29T15:43:08.921Z" },
-]
-
-[[package]]
-name = "urllib3"
 version = "2.8.1"
 source = { registry = "https://sfw.security.sentry.io/pypi/simple" }
-resolution-markers = [
-    "python_full_version >= '3.15'",
-    "python_full_version < '3.15'",
-]
 sdist = { url = "https://sfw.security.sentry.io/pypi/packages/d4/a4/bbf89623456fed491a6620fb1983795ae40d3bdd29baa3816895f4047240/urllib3-2.8.1.tar.gz", hash = "sha256:e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95", size = 538743, upload-time = "2026-12-15T06:58:42.355Z" }
 wheels = [
     { url = "https://sfw.security.sentry.io/pypi/packages/2a/6c/4df62db7d535c9b55abf7dfc92f86f15234eb82f7f45ce9ffc2be9f70743/urllib3-2.8.1-py3-none-any.whl", hash = "sha256:12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435", size = 137362, upload-time = "2026-12-15T06:58:41.065Z" },

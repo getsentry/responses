@@ -40,7 +40,6 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
-        urllib3-group: ['urllib3-1', 'urllib3-2']
 
     steps:
     - uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3
@@ -54,9 +53,7 @@ jobs:
         python-version: ${{ matrix.python-version }}
 
     - name: Run Pytest
-      env:
-        URLLIB3_GROUP: ${{ matrix.urllib3-group }}
-      run: uv run --locked --group "$URLLIB3_GROUP" pytest . --cov-report term-missing --cov-report xml --cov responses
+      run: uv run --locked pytest . --cov-report term-missing --cov-report xml --cov responses
 
     - name: Code Coverage Report
       if: success()

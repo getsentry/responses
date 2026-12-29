@@ -18,7 +18,7 @@
 ### PR checklist
 Before submitting this pull request, I have done the following:
 - [ ] Read the [contributing guidelines](https://github.com/getsentry/responses?tab=readme-ov-file#contributing)
-- [ ] Ran `tox` and `pre-commit` checks locally
+- [ ] Ran the tests, `mypy` and `pre-commit` locally
 - [ ] Added my changes to the [CHANGES](./../CHANGES) file
 
 

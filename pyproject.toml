@@ -1,5 +1,92 @@
+[project]
+name = "responses"
+version = "0.26.3"
+description = "A utility library for mocking out the `requests` Python library."
+readme = "README.rst"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "David Cramer" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development",
+]
+dependencies = [
+    "requests>=2.30.0,<3.0",
+    "urllib3>=1.25.10,<3.0",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+tests = [
+    "pytest>=7.0.0",
+    "coverage >= 6.0.0",
+    "pytest-cov",
+    "pytest-asyncio",
+    "pytest-httpserver",
+    "flake8",
+    "types-PyYAML",
+    "types-requests",
+    "mypy",
+    # for check of different parsers in recorder
+    "tomli-w",
+]
+
+[project.urls]
+Homepage = "https://github.com/getsentry/responses"
+"Bug Tracker" = "https://github.com/getsentry/responses/issues"
+Changes = "https://github.com/getsentry/responses/blob/master/CHANGES"
+Documentation = "https://github.com/getsentry/responses/blob/master/README.rst"
+"Source Code" = "https://github.com/getsentry/responses"
+
+[dependency-groups]
+dev = [
+    "responses[tests]",
+    "pre-commit>=2.9.2",
+]
+# CI tests both major versions of urllib3.
+urllib3-1 = ["urllib3<2"]
+urllib3-2 = ["urllib3>=2"]
+
 [build-system]
-# Suggest a reasonably modern floor for setuptools to ensure
-# the source dist package is assembled with all the expected resources.
-requires = ["setuptools >= 60", "wheel"]
+# 77 is the first setuptools that reads `license` as an SPDX expression.
+requires = ["setuptools >= 77"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["responses"]
+# MANIFEST.in puts the tests in the sdist; keep them out of the wheel.
+include-package-data = false
+
+[tool.setuptools.package-data]
+responses = ["py.typed"]
+
+[tool.uv]
+conflicts = [
+    [{ group = "urllib3-1" }, { group = "urllib3-2" }],
+]
+
+[[tool.uv.index]]
+# Sentry's mirror of public PyPI, which screens packages with Socket.
+name = "sfw"
+url = "https://sfw.security.sentry.io/pypi/simple"
+default = true
+
+[tool.uv.sources]
+responses = { workspace = true }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+filterwarnings = [
+    "error",
+    "default::DeprecationWarning",
+]

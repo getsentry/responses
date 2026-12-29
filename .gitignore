@@ -12,5 +12,5 @@ venv
 /build
 /.cache
 /.pytest_cache
-/.tox
+/.venv
 /.artifacts

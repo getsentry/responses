@@ -1,21 +1,18 @@
-develop: setup-git install-deps
+develop: setup-git
 
 install-deps:
-	pip install -e "file://`pwd`#egg=responses[tests]"
+	uv sync --locked
 
-install-pre-commit:
-	pip install "pre-commit>=2.9.2"
-
-setup-git: install-pre-commit
-	pre-commit install
+setup-git: install-deps
+	uv run --locked pre-commit install
 	git config branch.autosetuprebase always
 
 test: develop lint
 	@echo "Running Python tests"
-	py.test .
+	uv run --locked pytest .
 	@echo ""
 
-lint: install-pre-commit
+lint:
 	@echo "Linting Python files"
-	pre-commit run -a
+	uv run --locked pre-commit run -a
 	@echo ""

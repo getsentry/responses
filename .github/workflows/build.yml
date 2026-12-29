@@ -5,6 +5,9 @@ on:
     branches:
       - release/**
 
+permissions:
+  contents: read
+
 jobs:
   dist:
     name: distribution packages
@@ -13,13 +16,14 @@ jobs:
 
     steps:
       - uses: actions/checkout@ee0669bd1cc54295c223e0bb666b733df41de1c5 # v2
-      - uses: actions/setup-python@e9aba2c848f5ebd159c070c61ea2c4e2b122355e # v2
         with:
-          python-version: 3.11
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+          python-version: '3.11'
 
-      - run: |
-          pip install wheel
-          python setup.py bdist_wheel sdist --formats=gztar
+      - run: uv build
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ github.sha }}

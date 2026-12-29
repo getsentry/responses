@@ -1,19 +1,18 @@
-#!/bin/bash
+#!/bin/sh
+# Called by craft as `bump-version.sh <old> <new>`. The release job has no uv,
+# so this also rewrites the version in uv.lock to keep `uv --locked` working.
 set -eux
 
-cd "$(dirname "$0")/.."
+script_dir=$(dirname "$0")
+cd "$script_dir/.."
 
-OLD_VERSION="${1}"
 NEW_VERSION="${2}"
 
-echo "Current version: $OLD_VERSION"
-echo "Bumping version: $NEW_VERSION"
-
-function replace() {
-    ! grep "$2" "$3"
-    sed -e "s/$1/$2/g" "$3" > "$3.tmp"  # -i is non-portable
-    mv "$3.tmp" "$3"
-    grep "$2" "$3"  # verify that replacement was successful
+replace() {
+    sed -e "$1" "$2" > "$2.tmp"  # -i is non-portable
+    mv "$2.tmp" "$2"
+    grep -F "version = \"$NEW_VERSION\"" "$2"  # verify that replacement was successful
 }
 
-replace 'version="[^"]*"' "version=\"$NEW_VERSION\"" ./setup.py
+replace "s/^version = \".*\"/version = \"$NEW_VERSION\"/" pyproject.toml
+replace "/^name = \"responses\"$/{n;s/^version = \".*\"/version = \"$NEW_VERSION\"/;}" uv.lock

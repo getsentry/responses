@@ -8,27 +8,31 @@ on:
     branches:
       - '*'
 
+permissions:
+  contents: read
+
 jobs:
   linting:
     runs-on: ubuntu-24.04
 
     steps:
     - uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3
-    # tox's `precom` env pins python3.11.
-    - uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4
       with:
+        persist-credentials: false
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: '0.14.0'
         python-version: '3.11'
-    - name: Install dependencies
-      run: |
-        python -m pip install tox
 
     - name: Run pre-commit
-      run: |
-        tox -e precom
+      run: uv run --locked pre-commit run --all-files
 
     - name: Run mypy
-      run: |
-        tox -e mypy
+      run: uv run --locked mypy --config-file=mypy.ini -p responses
+
+    # see https://github.com/getsentry/responses/issues/556
+    - name: Run mypy with namespace packages
+      run: uv run --locked mypy --config-file=mypy.ini --namespace-packages -p responses
 
   tests:
     runs-on: ubuntu-latest
@@ -36,29 +40,23 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
-        requests-version: ['"requests>=2.0,<3.0"']
-        urllib3-version: ['"urllib3<2"', '"urllib3>=2,<3.0"']
-
+        urllib3-group: ['urllib3-1', 'urllib3-2']
 
     steps:
     - uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3
       with:
         fetch-depth: 1
+        persist-credentials: false
 
-    - uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
+        version: '0.14.0'
         python-version: ${{ matrix.python-version }}
 
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        make install-deps
-        pip install ${{ matrix.requests-version }} ${{ matrix.urllib3-version }}
-
     - name: Run Pytest
-      run: |
-        # Run test
-        pytest . --asyncio-mode=auto --cov-report term-missing --cov-report xml --cov responses
+      env:
+        URLLIB3_GROUP: ${{ matrix.urllib3-group }}
+      run: uv run --locked --group "$URLLIB3_GROUP" pytest . --cov-report term-missing --cov-report xml --cov responses
 
     - name: Code Coverage Report
       if: success()

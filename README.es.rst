@@ -1488,22 +1488,12 @@ Configura los requisitos de desarrollo:
 Pruebas y Validación de Calidad del Código
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-La forma más sencilla de validar tu código es ejecutar las pruebas mediante ``tox``.
-La configuración actual de ``tox`` ejecuta las mismas verificaciones que se usan en
-el pipeline de CI/CD de GitHub Actions.
-
-Ejecuta el siguiente comando desde la raíz del proyecto para validar tu código:
+Responses usa `uv <https://docs.astral.sh/uv/>`_ para ejecutar las mismas
+verificaciones que se usan en el pipeline de CI/CD de GitHub Actions:
 
 * Pruebas unitarias en todas las versiones de Python admitidas por este proyecto
 * Validación de tipos mediante ``mypy``
 * Todos los hooks de ``pre-commit``
-
-.. code-block:: shell
-
-    tox
-
-También puedes ejecutar una sola prueba en cualquier momento. Consulta la documentación
-a continuación.
 
 Pruebas Unitarias
 """""""""""""""""
@@ -1513,20 +1503,19 @@ Puedes ejecutar todas las pruebas con:
 
 .. code-block:: shell
 
-    tox -e py311
-    tox -e py312
+    uv run pytest
 
-O activando manualmente la versión de Python requerida y ejecutando:
+Elige una versión de Python o la versión mayor de ``urllib3`` con:
 
 .. code-block:: shell
 
-    pytest
+    uv run --python 3.12 --group urllib3-1 pytest
 
 Y ejecutar una sola prueba con:
 
 .. code-block:: shell
 
-    pytest -k '<test_function_name>'
+    uv run pytest -k '<test_function_name>'
 
 Validación de Tipos
 """"""""""""""""""""
@@ -1536,13 +1525,7 @@ Para verificar el cumplimiento de ``type``, ejecuta el linter
 
 .. code-block:: shell
 
-    tox -e mypy
-
-O bien:
-
-.. code-block:: shell
-
-    mypy --config-file=./mypy.ini -p responses
+    uv run mypy --config-file=./mypy.ini -p responses
 
 Calidad y Estilo del Código
 """""""""""""""""""""""""""""
@@ -1551,10 +1534,4 @@ Para verificar y reformatear el estilo del código, ejecuta:
 
 .. code-block:: shell
 
-    tox -e precom
-
-O bien:
-
-.. code-block:: shell
-
-    pre-commit run --all-files
+    uv run pre-commit run --all-files

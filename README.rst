@@ -1486,22 +1486,12 @@ Configure development requirements:
 Tests and Code Quality Validation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The easiest way to validate your code is to run tests via ``tox``.
-Current ``tox`` configuration runs the same checks that are used in
-GitHub Actions CI/CD pipeline.
-
-Please execute the following command line from the project root to validate
-your code against:
+Responses uses `uv <https://docs.astral.sh/uv/>`_ to run the same checks that
+are used in GitHub Actions CI/CD pipeline:
 
 * Unit tests in all Python versions that are supported by this project
 * Type validation via ``mypy``
 * All ``pre-commit`` hooks
-
-.. code-block:: shell
-
-    tox
-
-Alternatively, you can always run a single test. See documentation below.
 
 Unit tests
 """"""""""
@@ -1511,20 +1501,19 @@ testing. You can run all tests by:
 
 .. code-block:: shell
 
-    tox -e py311
-    tox -e py312
+    uv run pytest
 
-OR manually activate required version of Python and run
+Choose a Python version or the major version of ``urllib3`` with:
 
 .. code-block:: shell
 
-    pytest
+    uv run --python 3.12 --group urllib3-1 pytest
 
 And run a single test by:
 
 .. code-block:: shell
 
-    pytest -k '<test_function_name>'
+    uv run pytest -k '<test_function_name>'
 
 Type Validation
 """""""""""""""
@@ -1533,13 +1522,7 @@ To verify ``type`` compliance, run `mypy <https://github.com/python/mypy>`_ lint
 
 .. code-block:: shell
 
-    tox -e mypy
-
-OR
-
-.. code-block:: shell
-
-    mypy --config-file=./mypy.ini -p responses
+    uv run mypy --config-file=./mypy.ini -p responses
 
 Code Quality and Style
 """"""""""""""""""""""
@@ -1548,10 +1531,4 @@ To check code style and reformat it run:
 
 .. code-block:: shell
 
-    tox -e precom
-
-OR
-
-.. code-block:: shell
-
-    pre-commit run --all-files
+    uv run pre-commit run --all-files

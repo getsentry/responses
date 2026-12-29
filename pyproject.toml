@@ -75,6 +75,12 @@ conflicts = [
     [{ group = "urllib3-1" }, { group = "urllib3-2" }],
 ]
 
+[[tool.uv.index]]
+# Sentry's mirror of public PyPI, which screens packages with Socket.
+name = "sfw"
+url = "https://sfw.security.sentry.io/pypi/simple"
+default = true
+
 [tool.uv.sources]
 responses = { workspace = true }
 

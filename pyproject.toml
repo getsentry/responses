@@ -22,7 +22,7 @@ classifiers = [
 ]
 dependencies = [
     "requests>=2.30.0,<3.0",
-    "urllib3>=1.25.10,<3.0",
+    "urllib3<3.0,>=1.25.10",
     "pyyaml",
 ]
 
@@ -54,7 +54,7 @@ dev = [
     "pre-commit>=2.9.2",
 ]
 # CI tests both major versions of urllib3.
-urllib3-1 = ["urllib3<2"]
+urllib3-1 = ["urllib3<3"]
 urllib3-2 = ["urllib3>=2"]
 
 [build-system]

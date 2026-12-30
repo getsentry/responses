@@ -14,6 +14,9 @@ Unreleased
   include the ``params`` and ``req_kwargs`` attributes added by ``responses``.
 * Fixed non-strict `json_params_matcher` raising `TypeError` when an actual
   nested object is compared with an expected scalar value.
+* Fixed the recorder ``dump_to_file`` raising ``KeyError`` for responses without
+  headers, and ``_add_from_file`` raising ``KeyError`` for responses recorded with
+  ``content_type=None``.
 
 0.26.3
 ------

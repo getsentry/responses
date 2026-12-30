@@ -778,6 +778,19 @@ def test_multipart_matcher(req_file, match_file):  # type: ignore[misc]
     assert_reset()
 
 
+def test_multipart_matcher_quoted_boundary() -> None:
+    files = {"upload": ("example.txt", b"hello")}
+    request = requests.Request("POST", "https://example.com", files=files).prepare()
+    content_type = request.headers["Content-Type"]
+    prefix, boundary = content_type.split("boundary=")
+    request.headers["Content-Type"] = f'{prefix}boundary="{boundary}"'
+
+    assert matchers.multipart_matcher(files)(request) == (True, "")
+    assert not matchers.multipart_matcher({"upload": ("example.txt", b"other")})(
+        request
+    )[0]
+
+
 def test_multipart_matcher_fail():
     """
     Validate that Exception is raised if request does not match responses.matchers

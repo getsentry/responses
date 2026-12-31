@@ -1,6 +1,8 @@
 Unreleased
 ----------
 
+* Expose the selected URL pattern's ``re.Match`` as ``request.match`` while a
+  callback runs. Literal URL callbacks receive ``None``. See #718.
 * Dropped support for Python 3.8, 3.9 and 3.10. Python 3.11 is now the minimum.
 * Fixed ``fragment_identifier_matcher`` ignoring blank-valued fragment
   parameters, which allowed missing or different parameters to match.

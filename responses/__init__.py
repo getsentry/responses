@@ -5,6 +5,7 @@ from functools import partialmethod
 from functools import wraps
 from http import client
 from itertools import groupby
+from re import Match
 from re import Pattern
 from threading import Lock as _ThreadingLock
 from typing import TYPE_CHECKING
@@ -92,6 +93,8 @@ if TYPE_CHECKING:  # pragma: no cover
 
         params: RequestParams
         req_kwargs: RequestKwargs
+        match: Optional[Match[str]]
+        _responses_url_matches: Dict[int, Match[str]]
 
     class UnboundSend(Protocol):
         def __call__(
@@ -480,7 +483,9 @@ class BaseResponse:
 
         return bool(urlsplit(self.url).query)
 
-    def _url_matches(self, url: "_URLPatternType", other: str) -> bool:
+    def _url_matches(
+        self, url: "_URLPatternType", other: str
+    ) -> Union[bool, Match[str]]:
         """Compares two URLs.
 
         Compares only scheme, netloc and path. If 'url' is a re.Pattern, then checks that
@@ -496,8 +501,8 @@ class BaseResponse:
 
         Returns
         -------
-        bool
-            True, if URLs are identical or 'other' matches the pattern.
+        bool or re.Match
+            A boolean for literal URLs, or the regex match if successful.
 
         """
         if isinstance(url, str):
@@ -506,11 +511,10 @@ class BaseResponse:
 
             return _get_url_and_path(url) == _get_url_and_path(other)
 
-        elif isinstance(url, Pattern) and url.match(other):
-            return True
+        if isinstance(url, Pattern) and (match := url.match(other)):
+            return match
 
-        else:
-            return False
+        return False
 
     @staticmethod
     def _req_attr_matches(
@@ -545,12 +549,16 @@ class BaseResponse:
         if request.method != self.method:
             return False, "Method does not match"
 
-        if not self._url_matches(self.url, str(request.url)):
+        url_match = self._url_matches(self.url, str(request.url))
+        if not url_match:
             return False, "URL does not match"
 
         valid, reason = self._req_attr_matches(self.match, request)
         if not valid:
             return False, reason
+
+        if isinstance(url_match, Match) and hasattr(request, "_responses_url_matches"):
+            request._responses_url_matches[id(self)] = url_match
 
         return True, ""
 
@@ -706,9 +714,13 @@ class CallbackResponse(BaseResponse):
         self.content_type: Optional[str] = content_type
 
     def get_response(self, request: "PreparedRequest") -> HTTPResponse:
-        headers = self.get_headers()
-
-        result = self.callback(cast("CallbackRequest", request))
+        callback_request = cast("CallbackRequest", request)
+        try:
+            headers = self.get_headers()
+            result = self.callback(callback_request)
+        finally:
+            # Match objects cannot be pickled with a recorded request.
+            callback_request.match = None
         if isinstance(result, Exception):
             raise result
 
@@ -1086,8 +1098,20 @@ class RequestsMock:
             (Response) found match. If multiple found, then remove & return the first match.
             (list) list with reasons why other matches don't match
         """
-        with self._thread_lock:
-            return self._registry.find(request)
+        # A registry can inspect several matching responses before choosing one.
+        # Keep captures local to this lookup, never on a shared response.
+        callback_request = cast("CallbackRequest", request)
+        callback_request.match = None
+        url_matches: Dict[int, Match[str]] = {}
+        callback_request._responses_url_matches = url_matches
+        try:
+            with self._thread_lock:
+                response, reasons = self._registry.find(request)
+        finally:
+            del callback_request._responses_url_matches
+        if isinstance(response, CallbackResponse) and not response.passthrough:
+            callback_request.match = url_matches.get(id(response))
+        return response, reasons
 
     def _parse_request_params(self, url: str) -> RequestParams:
         params: Dict[str, Union[str, int, float, List[Any]]] = {}

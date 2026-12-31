@@ -728,7 +728,11 @@ a tuple of (``status``, ``headers``, ``body``).
             == "728d329e-0e86-11e4-a748-0c84dc037c13"
         )
 
-You can also pass a compiled regex to ``add_callback`` to match multiple urls:
+You can also pass a compiled regex to ``add_callback`` to match multiple URLs.
+During the callback, ``request.match`` holds the ``re.Match`` for the selected
+pattern. Use ``request.match[1]`` or ``request.match["name"]`` to read a capture
+without matching the URL again. For literal URLs and after the callback returns,
+``request.match`` is ``None``.
 
 .. code-block:: python
 
@@ -750,7 +754,7 @@ You can also pass a compiled regex to ``add_callback`` to match multiple urls:
     def test_regex_url():
         def request_callback(request):
             payload = json.loads(request.body)
-            operator_name = request.path_url[1:]
+            operator_name = request.match["operation"]
 
             operator = operators[operator_name]
 
@@ -760,7 +764,7 @@ You can also pass a compiled regex to ``add_callback`` to match multiple urls:
 
         responses.add_callback(
             responses.POST,
-            re.compile("http://calc.com/(sum|prod|pow|unsupported)"),
+            re.compile(r"http://calc\.com/(?P<operation>sum|prod|pow)"),
             callback=request_callback,
             content_type="application/json",
         )

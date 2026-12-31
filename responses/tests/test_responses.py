@@ -607,6 +607,78 @@ def test_deprecated_package_attributes():
         responses.target
 
 
+def test_callback_receives_selected_url_match():
+    url = "https://example.com/invoices/42"
+    invoice = re.compile(r"https://example\.com/invoices/(?P<id>\d+)(?:/(paid))?")
+    tracked_invoice = Mock(spec=re.Pattern, wraps=invoice)
+    path = re.compile(r"https://example\.com/(.*)")
+
+    def by_id(request: responses.CallbackRequest) -> Tuple[int, Dict[str, str], str]:
+        assert request.match is not None
+        assert request.match.re is invoice
+        assert request.match.groups() == ("42", None)
+        return 200, {}, request.match["id"]
+
+    def by_path(request):
+        return 200, {}, request.match.group(1)
+
+    with responses.RequestsMock() as rsps:
+        rsps.add_callback(responses.GET, tracked_invoice, callback=by_id)
+        rsps.add_callback(responses.GET, path, callback=by_path)
+
+        # Both expressions match, but the first callback runs first.
+        assert requests.get(url).text == "42"
+        tracked_invoice.match.assert_called_once_with(url)
+        assert requests.get(url).text == "invoices/42"
+
+
+def test_callback_literal_url_after_rejected_regex():
+    url = "https://example.com/posts/123"
+
+    def literal(request):
+        assert request.match is None
+        return 200, {}, "literal"
+
+    def by_number(request):
+        assert request.match is not None
+        return 200, {}, request.match[1]
+
+    with responses.RequestsMock() as rsps:
+        rsps.add_callback(
+            responses.GET,
+            re.compile(r"https://example\.com/posts/(\d+)"),
+            callback=by_number,
+            match=[matchers.header_matcher({"X-Mode": "regex"})],
+        )
+        rsps.add_callback(responses.GET, url, callback=literal)
+        assert requests.get(url).text == "literal"
+        assert requests.get(url, headers={"X-Mode": "regex"}).text == "123"
+
+
+def test_callback_url_match_is_scoped_to_callback():
+    pattern = re.compile(r"https://example\.com/(\d+)")
+    request = requests.Request("GET", "https://example.com/1").prepare()
+
+    def fail(request):
+        assert request.match[1] == "1"
+        raise ValueError("callback failed")
+
+    def succeed(request):
+        assert request.match is not None
+        return 200, {}, request.match[1]
+
+    with responses.RequestsMock(registry=registries.OrderedRegistry) as rsps:
+        rsps.add_callback(responses.GET, pattern, callback=fail)
+        rsps.add_callback(responses.GET, pattern, callback=succeed)
+        with requests.Session() as session:
+            with pytest.raises(ValueError, match="callback failed"):
+                session.send(request)
+            assert getattr(request, "match", None) is None
+            request.url = "https://example.com/2"
+            assert session.send(request).text == "2"
+            assert getattr(request, "match", None) is None
+
+
 def test_callback_deprecated_stream_argument():
     with pytest.deprecated_call():
         CallbackResponse(responses.GET, "url", lambda x: x, stream=False)

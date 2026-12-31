@@ -733,7 +733,10 @@ una tupla de (``status``, ``headers``, ``body``).
         )
 
 También puedes pasar una expresión regular compilada a ``add_callback`` para que
-coincida con múltiples URLs:
+coincida con múltiples URLs. Durante la ejecución del callback, ``request.match``
+contiene el objeto ``re.Match`` del patrón seleccionado. Usa ``request.match[1]``
+o ``request.match["nombre"]`` para leer un grupo sin volver a evaluar la expresión.
+Para las URLs literales y al finalizar el callback, ``request.match`` vale ``None``.
 
 .. code-block:: python
 
@@ -755,7 +758,7 @@ coincida con múltiples URLs:
     def test_regex_url():
         def request_callback(request):
             payload = json.loads(request.body)
-            operator_name = request.path_url[1:]
+            operator_name = request.match["operation"]
 
             operator = operators[operator_name]
 
@@ -765,7 +768,7 @@ coincida con múltiples URLs:
 
         responses.add_callback(
             responses.POST,
-            re.compile("http://calc.com/(sum|prod|pow|unsupported)"),
+            re.compile(r"http://calc\.com/(?P<operation>sum|prod|pow)"),
             callback=request_callback,
             content_type="application/json",
         )

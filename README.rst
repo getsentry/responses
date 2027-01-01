@@ -276,6 +276,43 @@ You can pass an ``Exception`` as the body to trigger an error on the request:
 Matching Requests
 -----------------
 
+Debugging an unmatched request
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Use ``responses.get()`` to register a mock and ``requests.get()`` to send
+the request. If no mock matches and the request isn't allowed through,
+Responses raises ``requests.exceptions.ConnectionError``. The exception
+lists the actual request under ``Request`` and explains why each registered
+mock was rejected under ``Available matches``.
+
+.. code-block:: python
+
+    import requests
+    import responses
+    from responses import matchers
+
+
+    @responses.activate
+    def test_page():
+        url = "https://example.org/items"
+        responses.get(url, match=[matchers.query_param_matcher({"page": "2"})])
+
+        try:
+            requests.get(url, params={"page": "1"})
+        except requests.exceptions.ConnectionError as exc:
+            print(exc)
+            raise
+
+Here the method and URL match, but the query parameter differs. The
+exception includes ``Parameters do not match. {'page': '1'} doesn't match
+{'page': '2'}``.
+
+While the mock is active, inspect ``responses.registered()`` to see the
+available responses and each response's ``match`` attribute to see its
+matchers. If you use a ``RequestsMock`` instance, call ``registered()`` on
+that instance. For a request sent on another thread, wait for it to finish
+and propagate any exception before leaving the mock context.
+
 Matching Request Body Contents
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

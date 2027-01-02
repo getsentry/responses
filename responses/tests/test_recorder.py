@@ -456,5 +456,10 @@ class TestReplay:
             # Non-content-type headers should be preserved
             resp = requests.post("http://example.com/submit")
             assert resp.headers["X-Request-Id"] == "abc123"
+            assert resp.from_record is True
+
+            responses.add(responses.GET, "http://example.com/inline", body="ok")
+            inline_resp = requests.get("http://example.com/inline")
+            assert inline_resp.from_record is False
 
         run()

@@ -909,6 +909,7 @@ class RequestsMock:
                 content_type=rsp["content_type"],
                 auto_calculate_content_length=rsp["auto_calculate_content_length"],
             )
+            self.get_registry().registered[-1].from_record = True
 
     def add_passthru(self, prefix: "_URLPatternType") -> None:
         """
@@ -1177,6 +1178,9 @@ class RequestsMock:
             try:
                 response = adapter.build_response(  # type: ignore[assignment]
                     request, match.get_response(request)
+                )
+                response.from_record = bool(  # type: ignore[attr-defined]
+                    getattr(match, "from_record", False)
                 )
             except BaseException as response:
                 call = Call(request, response)
